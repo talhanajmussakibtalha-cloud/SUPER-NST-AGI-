@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPER NST AGI — AI Workspace</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    .ambient-grid {
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.12) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+
+    /* Markdown rendering styles */
+    .md-content p { margin: 0.45rem 0; }
+    .md-content ul { list-style: disc; padding-left: 1.35rem; margin: 0.45rem 0; }
+    .md-content ol { list-style: decimal; padding-left: 1.35rem; margin: 0.45rem 0; }
+    .md-content h1, .md-content h2, .md-content h3 { font-weight: 700; color: #fff; margin: 0.9rem 0 0.35rem; }
+    .md-content h1 { font-size: 1.25rem; }
+    .md-content h2 { font-size: 1.1rem; }
+    .md-content h3 { font-size: 1rem; }
+    .md-content table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; }
+    .md-content th, .md-content td { border: 1px solid #27272a; padding: 0.5rem 0.75rem; text-align: left; }
+    .md-content th { background: #18181b; font-weight: 600; color: #f4f4f5; }
+    .md-content tr:nth-child(even) td { background: rgba(24, 24, 27, 0.45); }
+    .md-content code.inline-code {
+      background: #27272a;
+      color: #93c5fd;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.375rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+    }
+    .md-content a { color: #38bdf8; text-decoration: underline; }
+
+    .stream-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 15px;
+      background: #3b82f6;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body class="bg-[#09090b] text-[#f4f4f5] antialiased selection:bg-blue-600/40 selection:text-white">
+
+  <!-- Shared hidden logo uploader -->
+  <input id="globalLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden-input" />
+
+  <!-- ====================================================================== -->
+  <!-- 1. AUTH SCREEN (PREMIUM SPLIT GLASSMORPHIC DESIGN)                     -->
+  <!-- ====================================================================== -->
+  <div id="authScreen" class="relative min-h-screen w-full bg-[#09090b] flex items-start sm:items-center justify-center p-4 sm:p-6 py-10 overflow-y-auto">
+    <!-- Ambient grid & subtle blue/cyan glow -->
+    <div class="pointer-events-none fixed inset-0 ambient-grid opacity-20"></div>
+    <div class="pointer-events-none fixed -top-36 -left-36 w-[480px] h-[480px] rounded-full bg-blue-600/15 blur-[130px]"></div>
+    <div class="pointer-events-none fixed -bottom-36 -right-36 w-[480px] h-[480px] rounded-full bg-cyan-500/12 blur-[130px]"></div>
+
+    <!-- Top-right Global Translator -->
+    <div id="authTranslatorMount" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Split Glassmorphic Card -->
+    <div class="relative z-10 w-full max-w-5xl rounded-3xl bg-[#111114]/85 backdrop-blur-2xl border border-[#27272a] shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 mt-10 sm:mt-0 fade-in">
+      <!-- LEFT HERO PANEL -->
+      <div class="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-br from-[#0e121b] via-[#0c0d12] to-[#09090b] border-b lg:border-b-0 lg:border-r border-[#27272a] flex flex-col justify-between relative overflow-hidden">
+        <div class="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-blue-500/10 blur-[80px]"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-8">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300 text-[11px] font-medium">
+              <span>✦</span>
+              <span data-i18n="badge">Next-Gen AI Workspace</span>
+            </span>
+
+            <button type="button" onclick="triggerLogoUpload()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 border border-[#27272a] text-[10.5px] text-zinc-300 transition-colors">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span data-i18n="uploadLogo">Upload Logo</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col items-center lg:items-start text-center lg:text-left">
+            <!-- Exact unaltered logo slot -->
+            <div class="w-28 h-28 sm:w-32 sm:h-32 mb-5 rounded-2xl overflow-hidden flex items-center justify-center bg-transparent shrink-0" data-logo-slot="auth"></div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-white mb-2">SUPER NST AGI</h1>
+            <p class="text-sm text-zinc-400 leading-relaxed max-w-xs" data-i18n="tagline">Your Intelligence. Your Workspace. Your Universe.</p>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-8 pt-6 border-t border-[#27272a]/80 space-y-3 hidden lg:block text-xs text-zinc-300">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-blue-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="feature1">No email required. Pure NST Account identity stored locally.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span data-i18n="feature2">Built-in global translator powered by instant UI &amp; Google Translate.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT FORM PANEL -->
+      <div class="lg:col-span-7 p-6 sm:p-10 pb-8 flex flex-col justify-center overflow-y-auto max-h-none">
+        <!-- Sign In / Create Account Tabs -->
+        <div class="flex p-1 rounded-2xl bg-[#09090b] border border-[#27272a] mb-6">
+          <button id="tabSignIn" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-zinc-800 text-white shadow-sm" data-i18n="tabSignIn">
+            Sign In
+          </button>
+          <button id="tabSignUp" type="button" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-200" data-i18n="tabSignUp">
+            Create Account
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <h2 id="authTitle" class="text-xl font-bold text-white" data-i18n="welcomeBack">Welcome back</h2>
+          <p id="authSubtitle" class="text-xs text-zinc-400 mt-1" data-i18n="signInSubtitle">Enter your NST Account Name and Password to continue.</p>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="authError" class="hidden mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-zinc-300" data-i18n="nameLabel">NST Account Name</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input id="loginName" type="text" required placeholder="Enter your full name" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-zinc-300" data-i18n="passwordLabel">Password</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="loginPassword" type="password" required placeholder="Enter password" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition-colors" />
+              <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-xs">👁</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            <label class="flex items-center gap-2 text-zinc-400 cursor-pointer select-none">
+              <input id="rememberMe" type="checkbox" checked class="accent-blue-500" />
+              <span data-i18n="rememberMe">Remember session</span>
+            </label>
+            <button type="button" onclick="openForgotModal()" class="text-blue-400 hover:text-blue-300 transition-colors" data-i18n="forgotPassword">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/20" data-i18n="signInBtn">
+            Sign In to Workspace →
+          </button>
+
+          <p class="text-center text-xs text-zinc-400 pt-1">
+            <span data-i18n="noAccountPrompt">Don't have an account?</span>
+            <button type="button" onclick="switchAuthTab('signup')" class="ml-1 font-semibold text-blue-400 hover:text-blue-300 underline-offset-2 hover:underline transition-colors" data-i18n="tabSignUp">
+              Create Account
+            </button>
+          </p>
+
+          <!-- Saved Accounts Quick-Fill Chips -->
+          <div id="savedAccountsContainer" class="hidden pt-4 border-t border-[#27272a]">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2" data-i18n="savedAccounts">Saved Accounts</div>
+            <div id="savedAccountsList" class="flex flex-wrap gap-2"></div>
+          </div>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="signupForm" onsubmit="handleSignUp(event)" class="hidden space-y-3.5">
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-zinc-300" data-i18n="nameLabel">NST Account Name</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input id="signupName" type="text" required placeholder="Enter your full name" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-zinc-300" data-i18n="ageLabel">Age</label>
+              <input id="signupAge" type="number" min="1" max="130" required placeholder="e.g. 22" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-zinc-300" data-i18n="nationalityLabel">Nationality</label>
+              <select id="signupNationality" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white focus:outline-none focus:border-blue-500"></select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-zinc-300" data-i18n="passwordLabel">Password</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="signupPassword" type="password" required oninput="updatePasswordStrength()" placeholder="Create a strong password" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500" />
+              <button type="button" onclick="togglePasswordVisibility('signupPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-xs">👁</button>
+            </div>
+            <!-- Live Password Strength Meter -->
+            <div id="strengthMeter" class="hidden space-y-1 pt-0.5">
+              <div class="grid grid-cols-3 gap-1.5">
+                <div id="strBar1" class="h-1 rounded-full bg-zinc-800 transition-all"></div>
+                <div id="strBar2" class="h-1 rounded-full bg-zinc-800 transition-all"></div>
+                <div id="strBar3" class="h-1 rounded-full bg-zinc-800 transition-all"></div>
+              </div>
+              <div id="strText" class="text-[11px] font-medium text-zinc-400"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-zinc-300" data-i18n="confirmPasswordLabel">Confirm Password</label>
+            <div class="relative">
+              <input id="signupConfirmPassword" type="password" required oninput="updatePasswordMatch()" placeholder="Re-enter password" class="w-full px-3.5 pr-10 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500" />
+              <button type="button" onclick="togglePasswordVisibility('signupConfirmPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-xs">👁</button>
+            </div>
+            <div id="pwMatchText" class="hidden text-[11px]"></div>
+          </div>
+
+          <p class="text-[11px] text-zinc-500" data-i18n="noEmailNote">No email needed — your account stays saved in this browser.</p>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/25 cursor-pointer" data-i18n="createBtn">
+            Create NST Account →
+          </button>
+
+          <p class="text-center text-xs text-zinc-400 pt-2 pb-2">
+            <span data-i18n="haveAccountPrompt">Already have an account?</span>
+            <button type="button" onclick="switchAuthTab('login')" class="ml-1 font-semibold text-blue-400 hover:text-blue-300 underline-offset-2 hover:underline transition-colors" data-i18n="tabSignIn">
+              Sign In
+            </button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="forgotModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeForgotModal()">
+    <div class="w-full max-w-md rounded-2xl bg-[#111114] border border-[#27272a] p-6 shadow-2xl fade-in" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm font-semibold text-white" data-i18n="resetTitle">Reset NST Password</span>
+        <button type="button" onclick="closeForgotModal()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div id="resetError" class="hidden mb-3 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
+      <div id="resetSuccess" class="hidden text-center space-y-3 py-3">
+        <div class="text-emerald-400 text-sm font-semibold" data-i18n="resetSuccess">Password updated! You can now sign in.</div>
+        <button type="button" onclick="closeForgotModal()" class="w-full py-2.5 rounded-xl bg-blue-600 text-xs font-semibold text-white" data-i18n="backToSignIn">Back to Sign In</button>
+      </div>
+      <form id="resetForm" onsubmit="handleResetPassword(event)" class="space-y-3">
+        <p class="text-xs text-zinc-400" data-i18n="resetSubtitle">Verify your Name, Age, and Nationality to set a new password.</p>
+        <input id="resetName" type="text" required placeholder="NST Account Name" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="resetAge" type="number" min="1" max="130" required placeholder="Age" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white" />
+          <select id="resetNationality" class="w-full px-3 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white"></select>
+        </div>
+        <input id="resetNewPassword" type="password" required placeholder="New Password (min 4 chars)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold" data-i18n="verifyResetBtn">Verify &amp; Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 2. MAIN CHAT INTERFACE                                                 -->
+  <!-- ====================================================================== -->
+  <div id="mainApp" class="hidden h-screen w-full flex overflow-hidden bg-[#09090b]">
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-black/60 z-30 md:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 flex flex-col bg-[#111114] border-r border-[#27272a] shrink-0 transition-all">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-[#27272a]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center shrink-0" data-logo-slot="sidebar"></div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">SUPER NST AGI</div>
+            <div class="text-[10px] text-zinc-400 flex items-center gap-1.5">
+              <span id="sidebarStatusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+              <span id="sidebarStatusText">Disconnected</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleSidebar(false)" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800" title="Close sidebar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
+
+      <div class="p-3 space-y-2.5">
+        <button type="button" onclick="createNewChat()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm transition-colors">
+          <span>＋</span> <span data-i18n="newChat">New Chat</span>
+        </button>
+        <input id="convSearchInput" type="text" oninput="renderSidebar()" placeholder="Search conversations..." class="w-full px-3 py-2 rounded-lg bg-[#09090b] border border-[#27272a] text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <div id="convListContainer" class="flex-1 overflow-y-auto px-2.5 pb-4 space-y-4"></div>
+
+      <!-- Bottom Settings & User Profile Card -->
+      <div class="p-2.5 border-t border-[#27272a] space-y-1.5">
+        <button type="button" onclick="openSettings('provider')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-800/70">
+          <span>⚙</span> <span data-i18n="settings">Settings</span>
+        </button>
+        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#09090b] border border-[#27272a]">
+          <div id="profileAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
+          <div class="min-w-0 flex-1">
+            <div id="profileName" class="text-xs font-semibold text-white truncate">User</div>
+            <div id="profileMeta" class="text-[10px] text-zinc-500 truncate">Nationality · Age</div>
+          </div>
+          <button type="button" onclick="handleSignOut()" title="Sign Out" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 text-xs">
+            ⎋
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="flex-1 flex flex-col min-w-0 h-full">
+      <header class="h-14 shrink-0 px-4 flex items-center justify-between border-b border-[#27272a]/70 bg-[#09090b]/85 backdrop-blur-md z-20">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openSidebarBtn" type="button" onclick="toggleSidebar(true)" class="hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <button type="button" onclick="openModelModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114] border border-[#27272a] hover:border-blue-500/50 text-xs font-medium text-zinc-200 max-w-[240px]">
+            <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
+            <span id="activeModelLabel" class="truncate">Select Model</span>
+            <span class="text-zinc-500 text-[10px]">▾</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="chatTranslatorMount"></div>
+          <button type="button" onclick="openSettings('provider')" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div id="chatErrorBanner" class="hidden mx-4 mt-3 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-center justify-between max-w-3xl self-center w-[calc(100%-2rem)]">
+        <span id="chatErrorText"></span>
+        <button type="button" onclick="hideChatError()" class="text-rose-300 hover:text-white">✕</button>
+      </div>
+
+      <div id="messagesArea" class="flex-1 overflow-y-auto px-4 py-6"></div>
+
+      <!-- Input Box -->
+      <div class="shrink-0 px-4 pb-4 pt-2 bg-gradient-to-t from-[#09090b] via-[#09090b] to-transparent">
+        <div class="max-w-3xl mx-auto rounded-2xl bg-[#111114] border border-[#27272a] focus-within:border-zinc-600 shadow-2xl">
+          <textarea id="chatInput" rows="1" placeholder="Message SUPER NST AGI..." class="w-full px-4 pt-3.5 pb-2 bg-transparent text-[14.5px] text-white placeholder-zinc-500 resize-none focus:outline-none max-h-[180px]"></textarea>
+          <div class="flex items-center justify-between px-3 pb-2.5 pt-1">
+            <div class="flex items-center gap-2">
+              <select id="aiModeSelect" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-[#27272a] text-xs text-zinc-300 focus:outline-none focus:border-blue-500">
+                <option value="standard">Standard</option>
+                <option value="concise">Concise</option>
+                <option value="reasoning">Deep Reasoning</option>
+                <option value="coder">Coder</option>
+              </select>
+              <button type="button" onclick="openModelModal()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-[#27272a] text-xs text-zinc-300">Models</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="stopBtn" type="button" onclick="stopGeneration()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">■ Stop</button>
+              <button id="sendBtn" type="button" onclick="sendMessage()" class="p-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950" title="Send">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 3. MODEL SELECTOR MODAL                                                -->
+  <!-- ====================================================================== -->
+  <div id="modelModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModelModal()">
+    <div class="w-full max-w-lg rounded-2xl bg-[#111114] border border-[#27272a] overflow-hidden max-h-[80vh] flex flex-col shadow-2xl fade-in" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#27272a]">
+        <span class="text-sm font-semibold text-white">Select Model (Free LLM API)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="discoverModels()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200">↻ Refresh</button>
+          <button type="button" onclick="closeModelModal()" class="text-zinc-400 hover:text-white px-1">✕</button>
+        </div>
+      </div>
+      <div class="p-3 border-b border-[#27272a]">
+        <input id="modelSearchInput" type="text" oninput="renderModelList()" placeholder="Search discovered models..." class="w-full px-3 py-2 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white focus:outline-none focus:border-blue-500" />
+      </div>
+      <div id="modelListContainer" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 4. SETTINGS MODAL                                                      -->
+  <!-- ====================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeSettings()">
+    <div class="w-full max-w-3xl h-[80vh] rounded-2xl bg-[#111114] border border-[#27272a] overflow-hidden flex flex-col md:flex-row shadow-2xl fade-in" onclick="event.stopPropagation()">
+      <div class="w-full md:w-48 bg-[#0d0d10] border-b md:border-b-0 md:border-r border-[#27272a] p-3 flex md:flex-col gap-1 overflow-x-auto shrink-0">
+        <button type="button" data-stab="general" onclick="switchSettingsTab('general')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap text-zinc-400 hover:text-white">General</button>
+        <button type="button" data-stab="appearance" onclick="switchSettingsTab('appearance')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap text-zinc-400 hover:text-white">Appearance</button>
+        <button type="button" data-stab="provider" onclick="switchSettingsTab('provider')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap bg-zinc-800 text-white">AI Provider</button>
+        <button type="button" data-stab="models" onclick="switchSettingsTab('models')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap text-zinc-400 hover:text-white">Models</button>
+        <button type="button" data-stab="personalization" onclick="switchSettingsTab('personalization')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap text-zinc-400 hover:text-white">Personalization</button>
+        <button type="button" data-stab="privacy" onclick="switchSettingsTab('privacy')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap text-zinc-400 hover:text-white">Privacy</button>
+        <button type="button" data-stab="about" onclick="switchSettingsTab('about')" class="stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap text-zinc-400 hover:text-white">About</button>
+      </div>
+
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-[#27272a]">
+          <h3 id="settingsHeaderTitle" class="text-base font-semibold text-white">AI Provider — Free LLM API</h3>
+          <button type="button" onclick="closeSettings()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-5">
+          <!-- General -->
+          <div id="stab-general" class="hidden space-y-4 max-w-lg">
+            <label class="flex items-center justify-between p-4 rounded-xl bg-[#09090b] border border-[#27272a] text-xs text-zinc-200 cursor-pointer">
+              <span>Press Enter to send message</span>
+              <input id="settingEnterToSend" type="checkbox" checked onchange="saveSettingsFromUI()" class="accent-blue-500" />
+            </label>
+            <label class="flex items-center justify-between p-4 rounded-xl bg-[#09090b] border border-[#27272a] text-xs text-zinc-200 cursor-pointer">
+              <span>Enable streaming responses (SSE)</span>
+              <input id="settingStreaming" type="checkbox" checked onchange="saveSettingsFromUI()" class="accent-blue-500" />
+            </label>
+          </div>
+
+          <!-- Appearance -->
+          <div id="stab-appearance" class="hidden space-y-4 max-w-lg">
+            <div class="p-4 rounded-xl bg-[#09090b] border border-[#27272a] flex items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-semibold text-white">Exact Brand Logo</div>
+                <div class="text-xs text-zinc-400">Upload <code class="text-zinc-200">Super NST AGI_ Odinforce AI Emblem.png</code> to display unaltered across both screens.</div>
+              </div>
+              <div class="w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center shrink-0" data-logo-slot="settings"></div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="triggerLogoUpload()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold">Upload Exact PNG Logo</button>
+              <button type="button" onclick="resetLogo()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs">Reset Logo</button>
+            </div>
+          </div>
+
+          <!-- AI Provider -->
+          <div id="stab-provider" class="space-y-4 max-w-lg">
+            <div class="p-4 rounded-xl bg-[#09090b] border border-[#27272a] flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold text-white">Free LLM API</div>
+                <div class="text-xs text-zinc-400">API Key kept in session memory only (never saved or logged).</div>
+              </div>
+              <span id="providerStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-400">Disconnected</span>
+            </div>
+            <div id="providerErrorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
+            <div class="space-y-1">
+              <label class="text-xs text-zinc-300">Base URL</label>
+              <input id="providerBaseUrl" type="text" value="http://localhost:3000/v1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm font-mono text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs text-zinc-300">API Key</label>
+              <input id="providerApiKey" type="password" placeholder="sk-..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm font-mono text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="connectProvider()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Connect &amp; Discover</button>
+              <button type="button" onclick="connectProvider()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200">Test Connection</button>
+              <button type="button" onclick="disconnectProvider()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300">Disconnect</button>
+            </div>
+          </div>
+
+          <!-- Models -->
+          <div id="stab-models" class="hidden space-y-4 max-w-lg">
+            <div>
+              <label class="text-xs text-zinc-300 flex justify-between"><span>Temperature</span><span id="tempVal">0.7</span></label>
+              <input id="settingTemp" type="range" min="0" max="2" step="0.1" value="0.7" oninput="document.getElementById('tempVal').textContent=this.value; saveSettingsFromUI();" class="w-full accent-blue-500 mt-1" />
+            </div>
+            <div>
+              <label class="text-xs text-zinc-300">Max Tokens</label>
+              <input id="settingMaxTokens" type="number" value="2048" onchange="saveSettingsFromUI()" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white" />
+            </div>
+          </div>
+
+          <!-- Personalization -->
+          <div id="stab-personalization" class="hidden space-y-3 max-w-lg">
+            <label class="text-xs text-zinc-300">Custom System Instructions</label>
+            <textarea id="settingSystemPrompt" rows="5" onchange="saveSettingsFromUI()" placeholder="Add instructions for SUPER NST AGI..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#09090b] border border-[#27272a] text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+
+          <!-- Privacy -->
+          <div id="stab-privacy" class="hidden space-y-4 max-w-lg">
+            <div class="p-4 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3">
+              <div class="text-sm font-semibold text-white">Local Data Controls</div>
+              <p class="text-xs text-zinc-400">Your conversations and NST accounts stay in this browser. Free LLM API keys are never written to localStorage.</p>
+              <div class="flex gap-2">
+                <button type="button" onclick="exportChatsJSON()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-white">Export Chats</button>
+                <button type="button" onclick="clearAllChats()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300">Clear All Chats</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- About -->
+          <div id="stab-about" class="hidden space-y-4 max-w-lg">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center shrink-0" data-logo-slot="about"></div>
+              <div>
+                <div class="text-lg font-bold text-white">SUPER NST AGI</div>
+                <div class="text-xs text-zinc-400">Standalone HTML5 Workspace · Free LLM API Edition</div>
+                <div class="text-[11px] text-zinc-500 mt-1">Your Intelligence. Your Workspace. Your Universe.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl fade-in"></div>
+
+  <script>
+    // ========================================================================
+    // SAFE STORAGE WRAPPER (Handles file:// protocol & restricted browsers)
+    // ========================================================================
+    const KEYS = {
+      ACCOUNTS: 'super_nst_agi_accounts_v2',
+      SESSION: 'super_nst_agi_session_v2',
+      LOGO: 'super_nst_agi_custom_logo_v1',
+      LANG: 'super_nst_agi_language',
+      CHATS: 'super_nst_agi_chats_v2',
+      MODELS: 'super_nst_agi_models_v2',
+      SETTINGS: 'super_nst_agi_settings_v2',
+    };
+
+    const memoryStore = {};
+    function safeGetItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+    }
+    function safeSetItem(key, val) {
+      memoryStore[key] = String(val);
+      try {
+        window.localStorage.setItem(key, String(val));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function safeRemoveItem(key) {
+      delete memoryStore[key];
+      try {
+        window.localStorage.removeItem(key);
+      } catch {}
+    }
+    function loadJSON(key, fallback) {
+      try {
+        const raw = safeGetItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      safeSetItem(key, JSON.stringify(val));
+    }
+    function normalizeName(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+    function uid(p = 'id') {
+      return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function formatTime(ts) {
+      try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+    }
+
+    // ========================================================================
+    // DATA: COUNTRIES, LANGUAGES & TRANSLATIONS
+    // ========================================================================
+    const COUNTRIES = [
+      'Bangladesh', 'India', 'Pakistan', 'United States', 'United Kingdom', 'Canada',
+      'Australia', 'Saudi Arabia', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Malaysia',
+      'Singapore', 'Indonesia', 'Japan', 'South Korea', 'China', 'Germany', 'France',
+      'Italy', 'Spain', 'Netherlands', 'Turkey', 'Russia', 'Brazil', 'Egypt', 'Other'
+    ];
+
+    const LANGUAGES = [
+      { code: 'en', name: 'English', native: 'English', dir: 'ltr' },
+      { code: 'bn', name: 'Bengali', native: 'বাংলা', dir: 'ltr' },
+      { code: 'hi', name: 'Hindi', native: 'हिन्दी', dir: 'ltr' },
+      { code: 'ar', name: 'Arabic', native: 'العربية', dir: 'rtl' },
+      { code: 'ur', name: 'Urdu', native: 'اردو', dir: 'rtl' },
+      { code: 'es', name: 'Spanish', native: 'Español', dir: 'ltr' },
+      { code: 'fr', name: 'French', native: 'Français', dir: 'ltr' },
+      { code: 'de', name: 'German', native: 'Deutsch', dir: 'ltr' },
+      { code: 'ja', name: 'Japanese', native: '日本語', dir: 'ltr' },
+      { code: 'zh', name: 'Chinese', native: '中文', dir: 'ltr' },
+    ];
+
+    const I18N = {
+      en: {
+        badge: 'Next-Gen AI Workspace',
+        uploadLogo: 'Upload Logo',
+        tagline: 'Your Intelligence. Your Workspace. Your Universe.',
+        feature1: 'No email required. Pure NST Account identity stored locally.',
+        feature2: 'Built-in global translator powered by instant UI & Google Translate.',
+        tabSignIn: 'Sign In',
+        tabSignUp: 'Create Account',
+        welcomeBack: 'Welcome back',
+        createTitle: 'Create NST Account',
+        signInSubtitle: 'Enter your NST Account Name and Password to continue.',
+        signUpSubtitle: 'Save your Name, Age, Nationality & Password to login anytime.',
+        nameLabel: 'NST Account Name',
+        ageLabel: 'Age',
+        nationalityLabel: 'Nationality',
+        passwordLabel: 'Password',
+        confirmPasswordLabel: 'Confirm Password',
+        rememberMe: 'Remember session',
+        forgotPassword: 'Forgot password?',
+        signInBtn: 'Sign In to Workspace →',
+        createBtn: 'Create NST Account →',
+        noAccountPrompt: "Don't have an account?",
+        haveAccountPrompt: 'Already have an account?',
+        savedAccounts: 'Saved Accounts',
+        noEmailNote: 'No email needed — your account stays saved in this browser.',
+        resetTitle: 'Reset NST Password',
+        resetSubtitle: 'Verify your Name, Age, and Nationality to set a new password.',
+        verifyResetBtn: 'Verify & Reset Password',
+        resetSuccess: 'Password updated! You can now sign in.',
+        backToSignIn: 'Back to Sign In',
+        newChat: 'New Chat',
+        settings: 'Settings',
+      },
+      bn: {
+        badge: 'নেক্সট-জেন এআই ওয়ার্কস্পেস',
+        uploadLogo: 'লোগো আপলোড',
+        tagline: 'আপনার বুদ্ধিমত্তা। আপনার ওয়ার্কস্পেস। আপনার মহাবিশ্ব।',
+        feature1: 'কোনো ইমেইল লাগবে না। আপনার NST একাউন্ট নিরাপদে সেভ থাকবে।',
+        feature2: 'গুগল ট্রান্সলেট সহ পৃথিবীর সব ভাষায় অনুবাদ করার সুবিধা।',
+        tabSignIn: 'লগইন',
+        tabSignUp: 'নতুন একাউন্ট',
+        welcomeBack: 'স্বাগতম!',
+        createTitle: 'NST একাউন্ট তৈরি করুন',
+        signInSubtitle: 'প্রবেশ করতে আপনার NST নাম ও পাসওয়ার্ড দিন।',
+        signUpSubtitle: 'নাম, বয়স, নেশনালিটি ও পাসওয়ার্ড দিয়ে একাউন্ট সেভ করুন।',
+        nameLabel: 'NST একাউন্টের নাম',
+        ageLabel: 'বয়স',
+        nationalityLabel: 'নেশনালিটি',
+        passwordLabel: 'পাসওয়ার্ড',
+        confirmPasswordLabel: 'পাসওয়ার্ড নিশ্চিত করুন',
+        rememberMe: 'মনে রাখুন',
+        forgotPassword: 'পাসওয়ার্ড ভুলে গেছেন?',
+        signInBtn: 'ওয়ার্কস্পেসে প্রবেশ করুন →',
+        createBtn: 'NST একাউন্ট তৈরি করুন →',
+        noAccountPrompt: 'কোনো একাউন্ট নেই?',
+        haveAccountPrompt: 'আগে থেকেই একাউন্ট আছে?',
+        savedAccounts: 'সেভ করা একাউন্ট',
+        noEmailNote: 'ইমেইল ছাড়াই আপনার একাউন্ট এই ব্রাউজারে সেভ থাকবে।',
+        resetTitle: 'পাসওয়ার্ড রিসেট করুন',
+        resetSubtitle: 'নতুন পাসওয়ার্ড দিতে নাম, বয়স ও নেশনালিটি যাচাই করুন।',
+        verifyResetBtn: 'যাচাই ও রিসেট করুন',
+        resetSuccess: 'পাসওয়ার্ড পরিবর্তন হয়েছে! এখন লগইন করুন।',
+        backToSignIn: 'লগইনে ফিরে যান',
+        newChat: 'নতুন চ্যাট',
+        settings: 'সেটিংস',
+      },
+      hi: { tabSignIn: 'साइन इन', tabSignUp: 'खाता बनाएं', newChat: 'नई चैट', settings: 'सेटिंग्स' },
+      ar: { tabSignIn: 'تسجيل الدخول', tabSignUp: 'إنشاء حساب', newChat: 'محادثة جديدة', settings: 'الإعدادات' },
+      ur: { tabSignIn: 'سائن ان', tabSignUp: 'اکاؤنٹ بنائیں', newChat: 'نئی چیٹ', settings: 'سیٹنگز' },
+      es: { tabSignIn: 'Iniciar sesión', tabSignUp: 'Crear cuenta', newChat: 'Nuevo chat', settings: 'Ajustes' },
+      fr: { tabSignIn: 'Connexion', tabSignUp: 'Créer un compte', newChat: 'Nouveau chat', settings: 'Paramètres' },
+      de: { tabSignIn: 'Anmelden', tabSignUp: 'Konto erstellen', newChat: 'Neuer Chat', settings: 'Einstellungen' },
+      ja: { tabSignIn: 'ログイン', tabSignUp: 'アカウント作成', newChat: '新しいチャット', settings: '設定' },
+      zh: { tabSignIn: '登录', tabSignUp: '创建账户', newChat: '新对话', settings: '设置' },
+    };
+
+    const AI_MODES = {
+      standard: 'You are SUPER NST AGI, a helpful, precise, and intelligent AI assistant.',
+      concise: 'You are SUPER NST AGI. Be maximally concise, direct, and clear.',
+      reasoning: 'You are SUPER NST AGI in Deep Reasoning mode. Break problems down step-by-step.',
+      coder: 'You are SUPER NST AGI in Senior Software Engineer mode. Write clean, production-grade code.',
+    };
+
+    const SUGGESTED_PROMPTS = [
+      { title: 'Code Architecture', subtitle: 'Design a scalable TypeScript microservice', prompt: 'Design a clean, production-ready microservice architecture in TypeScript with rate limiting and graceful shutdown.' },
+      { title: 'Complex Math', subtitle: 'Explain FFT step-by-step', prompt: 'Explain the intuition and derivation of the Fast Fourier Transform (FFT) and why it is O(n log n).' },
+      { title: 'System Design', subtitle: 'Architect a unified LLM router', prompt: 'Design a unified LLM API router supporting fallback chains, token budget tracking, and SSE streaming.' },
+      { title: 'Creative Writing', subtitle: 'Craft a sharp sci-fi opening scene', prompt: 'Write an atmospheric opening scene where an engineer discovers their local AGI upgraded its own interface overnight.' },
+    ];
+
+    // ========================================================================
+    // APP STATE
+    // ========================================================================
+    let currentLang = safeGetItem(KEYS.LANG) || 'en';
+    let gtLoaded = false;
+    let session = loadJSON(KEYS.SESSION, null);
+    let chats = loadJSON(KEYS.CHATS, []);
+    let activeChatId = null;
+    let models = loadJSON(KEYS.MODELS, []);
+    let selectedModelId = models[0]?.id || '';
+    let settings = loadJSON(KEYS.SETTINGS, { enterToSend: true, streaming: true, temperature: 0.7, maxTokens: 2048, systemPrompt: '' });
+    let providerState = { baseUrl: 'http://localhost:3000/v1', apiKey: '', status: 'disconnected', lastError: '' };
+    let isStreaming = false;
+    let activeAbortController = null;
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl fade-in ${
+        type === 'success' ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+        : type === 'error' ? 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+        : 'bg-[#18181b] border-[#27272a] text-zinc-200'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // ========================================================================
+    // LOGO & TRANSLATOR
+    // ========================================================================
+    function renderAllLogos() {
+      const dataUrl = safeGetItem(KEYS.LOGO);
+      document.querySelectorAll('[data-logo-slot]').forEach((slot) => {
+        if (dataUrl) {
+          slot.innerHTML = `<img src="${dataUrl}" alt="SUPER NST AGI" class="w-full h-full object-contain" draggable="false" />`;
+        } else {
+          slot.innerHTML = `
+            <div class="w-full h-full rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#111114] to-[#09090b] border border-blue-500/35 flex items-center justify-center shadow-[0_0_24px_rgba(59,130,246,0.18)]">
+              <svg viewBox="0 0 100 100" class="w-[82%] h-[82%]" fill="none">
+                <circle cx="50" cy="50" r="44" stroke="#3b82f6" stroke-width="2.5" stroke-opacity="0.7"/>
+                <path d="M28 50C28 40 40 40 50 50C60 60 72 60 72 50C72 40 60 40 50 50C40 60 28 60 28 50Z" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+                <path d="M50 18V36M42 21H58" stroke="#e4e4e7" stroke-width="3.5" stroke-linecap="round"/>
+                <text x="50" y="77" text-anchor="middle" fill="#f4f4f5" font-size="11" font-weight="800" letter-spacing="1.6">NST AGI</text>
+              </svg>
+            </div>`;
+        }
+      });
+    }
+    function triggerLogoUpload() { document.getElementById('globalLogoInput').click(); }
+    document.getElementById('globalLogoInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        safeSetItem(KEYS.LOGO, reader.result);
+        renderAllLogos();
+        showToast('Exact logo saved & synced!', 'success');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+    function resetLogo() {
+      safeRemoveItem(KEYS.LOGO);
+      renderAllLogos();
+      showToast('Logo reset.', 'info');
+    }
+
+    function createTranslatorHTML(prefix) {
+      const cur = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
+      return `
+        <div class="relative inline-block" data-translator>
+          <button type="button" onclick="document.getElementById('trDrop_${prefix}').classList.toggle('hidden')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#111114] border border-[#27272a] hover:border-blue-500/50 text-xs font-medium text-zinc-200 shadow-lg">
+            <span>🌐</span><span class="hidden sm:inline">${cur.native}</span><span class="text-[10px] text-zinc-400">▾</span>
+          </button>
+          <div id="trDrop_${prefix}" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-[#111114]/95 backdrop-blur-2xl border border-[#27272a] shadow-2xl overflow-hidden z-50">
+            <div class="px-3 py-2 border-b border-[#27272a] text-xs font-semibold text-white">Global Translator</div>
+            <div class="max-h-52 overflow-y-auto p-1.5 space-y-0.5">
+              ${LANGUAGES.map((l) => `
+                <button type="button" onclick="setLanguage('${l.code}')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs ${l.code === currentLang ? 'bg-blue-600/20 text-blue-300 font-medium' : 'text-zinc-300 hover:bg-zinc-800'}">
+                  <span>${l.native} <span class="text-[10px] text-zinc-500">(${l.name})</span></span>
+                  ${l.code === currentLang ? '✓' : ''}
+                </button>`).join('')}
+            </div>
+            <div class="p-2.5 border-t border-[#27272a] bg-[#09090b]/80 space-y-2">
+              <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">All World Languages</div>
+              <button type="button" onclick="loadGoogleTranslate()" class="w-full py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200">Load Google Translate</button>
+              <div id="google_translate_element_${prefix}"></div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function renderTranslators() {
+      document.getElementById('authTranslatorMount').innerHTML = createTranslatorHTML('auth');
+      document.getElementById('chatTranslatorMount').innerHTML = createTranslatorHTML('chat');
+    }
+    function setLanguage(code) {
+      currentLang = code;
+      safeSetItem(KEYS.LANG, code);
+      applyTranslations();
+      renderTranslators();
+    }
+    function applyTranslations() {
+      const dict = { ...I18N.en, ...(I18N[currentLang] || {}) };
+      const langObj = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
+      document.documentElement.dir = langObj.dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+    function loadGoogleTranslate() {
+      if (gtLoaded) return showToast('Google Translate already loaded.', 'info');
+      gtLoaded = true;
+      window.googleTranslateElementInit = () => {
+        if (window.google?.translate?.TranslateElement) {
+          const target = document.getElementById('mainApp').classList.contains('hidden')
+            ? 'google_translate_element_auth' : 'google_translate_element_chat';
+          new window.google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, target);
+        }
+      };
+      const s = document.createElement('script');
+      s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      s.async = true;
+      document.body.appendChild(s);
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-translator]')) {
+        document.querySelectorAll('[id^="trDrop_"]').forEach((d) => d.classList.add('hidden'));
+      }
+    });
+
+    // ========================================================================
+    // AUTH SCREEN LOGIC (Bug-Fixed Normalization & Fallback Storage)
+    // ========================================================================
+    function populateCountries() {
+      const opts = COUNTRIES.map((c) => `<option value="${c}" class="bg-[#111114] text-white">${c}</option>`).join('');
+      document.getElementById('signupNationality').innerHTML = opts;
+      document.getElementById('resetNationality').innerHTML = opts;
+    }
+    function togglePasswordVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; }
+      else { el.type = 'password'; btn.textContent = '👁'; }
+    }
+    function updatePasswordStrength() {
+      const pw = document.getElementById('signupPassword').value;
+      const box = document.getElementById('strengthMeter');
+      if (!pw) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      let score = 0;
+      if (pw.length >= 6) score++;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
+      const bars = ['strBar1', 'strBar2', 'strBar3'].map((id) => document.getElementById(id));
+      const color = score <= 1 ? 'bg-rose-500' : score === 2 ? 'bg-amber-400' : 'bg-emerald-400';
+      const label = score <= 1 ? 'Strength: Weak' : score === 2 ? 'Strength: Medium' : 'Strength: Strong';
+      const txtColor = score <= 1 ? 'text-rose-400' : score === 2 ? 'text-amber-300' : 'text-emerald-300';
+      bars.forEach((b, i) => { b.className = `h-1 rounded-full transition-all ${i < score ? color : 'bg-zinc-800'}`; });
+      const st = document.getElementById('strText');
+      st.textContent = label;
+      st.className = `text-[11px] font-medium ${txtColor}`;
+      updatePasswordMatch();
+    }
+    function updatePasswordMatch() {
+      const pw = document.getElementById('signupPassword').value;
+      const cpw = document.getElementById('signupConfirmPassword').value;
+      const el = document.getElementById('pwMatchText');
+      if (!cpw) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      if (pw === cpw) { el.textContent = '✓ Passwords match'; el.className = 'text-[11px] text-emerald-400'; }
+      else { el.textContent = 'Passwords do not match'; el.className = 'text-[11px] text-rose-400'; }
+    }
+    function switchAuthTab(mode) {
+      document.getElementById('authError').classList.add('hidden');
+      const isLogin = mode === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabSignIn').className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all ${isLogin ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'}`;
+      document.getElementById('tabSignUp').className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all ${!isLogin ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'}`;
+      const dict = { ...I18N.en, ...(I18N[currentLang] || {}) };
+      document.getElementById('authTitle').textContent = isLogin ? dict.welcomeBack : dict.createTitle;
+      document.getElementById('authSubtitle').textContent = isLogin ? dict.signInSubtitle : dict.signUpSubtitle;
+    }
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function renderSavedAccounts() {
+      const accounts = loadJSON(KEYS.ACCOUNTS, []);
+      const box = document.getElementById('savedAccountsContainer');
+      const list = document.getElementById('savedAccountsList');
+      if (!accounts.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      list.innerHTML = accounts.map((a) => `
+        <button type="button" onclick="autofillAccount('${escapeHtml(a.name).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#09090b] hover:bg-zinc-800 border border-[#27272a] text-xs text-zinc-200 transition-colors">
+          👤 ${escapeHtml(a.name)} <span class="text-[10px] text-zinc-500">(${escapeHtml(a.nationality)})</span>
+        </button>`).join('');
+    }
+    function autofillAccount(name) {
+      document.getElementById('loginName').value = name;
+      document.getElementById('loginPassword').focus();
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById('authError').classList.add('hidden');
+      const targetKey = normalizeName(document.getElementById('loginName').value);
+      const pw = String(document.getElementById('loginPassword').value || '');
+      if (!targetKey) return showAuthError('Please enter your NST Account Name.');
+      const accounts = loadJSON(KEYS.ACCOUNTS, []);
+      const found = accounts.find((a) => (a.nameKey || normalizeName(a.name)) === targetKey);
+      if (!found) return showAuthError('No NST Account found with this name. Check Saved Accounts or Create Account.');
+      if (String(found.password) !== pw) return showAuthError('Incorrect password. Please try again.');
+      session = { id: found.id, name: found.name, age: found.age, nationality: found.nationality };
+      if (document.getElementById('rememberMe').checked) saveJSON(KEYS.SESSION, session);
+      openMainApp();
+    }
+    function handleSignUp(e) {
+      e.preventDefault();
+      document.getElementById('authError').classList.add('hidden');
+      const cleanName = String(document.getElementById('signupName').value || '').trim().replace(/\s+/g, ' ');
+      const nameKey = normalizeName(cleanName);
+      const age = Number(document.getElementById('signupAge').value);
+      const nationality = String(document.getElementById('signupNationality').value || '').trim();
+      const pw = String(document.getElementById('signupPassword').value || '');
+      const cpw = String(document.getElementById('signupConfirmPassword').value || '');
+      if (cleanName.length < 2) return showAuthError('Name must be at least 2 characters.');
+      if (!Number.isFinite(age) || age < 1 || age > 130) return showAuthError('Please enter a valid age (1–130).');
+      if (pw.length < 4) return showAuthError('Password must be at least 4 characters.');
+      if (pw !== cpw) return showAuthError('Passwords do not match.');
+      const accounts = loadJSON(KEYS.ACCOUNTS, []);
+      if (accounts.some((a) => (a.nameKey || normalizeName(a.name)) === nameKey)) {
+        return showAuthError('An NST Account with this name already exists. Please Sign In.');
+      }
+      const newAcc = { id: uid('nst'), name: cleanName, nameKey, age, nationality, password: pw, createdAt: new Date().toISOString() };
+      accounts.push(newAcc);
+      saveJSON(KEYS.ACCOUNTS, accounts);
+      session = { id: newAcc.id, name: cleanName, age, nationality };
+      saveJSON(KEYS.SESSION, session);
+      openMainApp();
+    }
+    function openForgotModal() {
+      document.getElementById('forgotModal').classList.remove('hidden');
+      document.getElementById('resetForm').classList.remove('hidden');
+      document.getElementById('resetSuccess').classList.add('hidden');
+      document.getElementById('resetError').classList.add('hidden');
+      document.getElementById('resetName').value = document.getElementById('loginName').value;
+    }
+    function closeForgotModal() { document.getElementById('forgotModal').classList.add('hidden'); }
+    function handleResetPassword(e) {
+      e.preventDefault();
+      const targetKey = normalizeName(document.getElementById('resetName').value);
+      const age = Number(document.getElementById('resetAge').value);
+      const nat = String(document.getElementById('resetNationality').value || '').trim().toLowerCase();
+      const newPw = String(document.getElementById('resetNewPassword').value || '');
+      const errBox = document.getElementById('resetError');
+      if (newPw.length < 4) { errBox.textContent = 'Password must be at least 4 characters.'; errBox.classList.remove('hidden'); return; }
+      const accounts = loadJSON(KEYS.ACCOUNTS, []);
+      const idx = accounts.findIndex((a) => (a.nameKey || normalizeName(a.name)) === targetKey && Number(a.age) === age && String(a.nationality || '').trim().toLowerCase() === nat);
+      if (idx === -1) { errBox.textContent = 'Verification failed. Name, Age, or Nationality does not match.'; errBox.classList.remove('hidden'); return; }
+      accounts[idx].password = newPw;
+      saveJSON(KEYS.ACCOUNTS, accounts);
+      document.getElementById('resetForm').classList.add('hidden');
+      document.getElementById('resetSuccess').classList.remove('hidden');
+    }
+    function openMainApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('profileName').textContent = session.name;
+      document.getElementById('profileMeta').textContent = `${session.nationality} · ${session.age}y`;
+      document.getElementById('profileAvatar').textContent = (session.name || 'N').charAt(0).toUpperCase();
+      renderSidebar();
+      renderMessages();
+      updateModelLabel();
+      showToast(`Welcome, ${session.name}!`, 'success');
+    }
+    function handleSignOut() {
+      session = null;
+      safeRemoveItem(KEYS.SESSION);
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      renderSavedAccounts();
+    }
+
+    // ========================================================================
+    // MAIN CHAT INTERFACE
+    // ========================================================================
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('hidden', !open);
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden', !open);
+      document.getElementById('openSidebarBtn').classList.toggle('hidden', open);
+    }
+    function createNewChat() {
+      activeChatId = null;
+      renderSidebar();
+      renderMessages();
+      hideChatError();
+    }
+    function renderSidebar() {
+      const q = (document.getElementById('convSearchInput').value || '').toLowerCase().trim();
+      const filtered = chats.filter((c) => !q || (c.title || '').toLowerCase().includes(q)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const pinned = filtered.filter((c) => c.pinned);
+      const recent = filtered.filter((c) => !c.pinned);
+      const row = (c) => `
+        <div onclick="selectChat('${c.id}')" class="group flex items-center gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer ${c.id === activeChatId ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800/40'}">
+          <span class="flex-1 min-w-0 text-xs truncate">${escapeHtml(c.title || 'New Chat')}</span>
+          <div class="hidden group-hover:flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+            <button type="button" onclick="togglePinChat('${c.id}')" title="Pin" class="text-[11px] hover:text-white">${c.pinned ? '◉' : '◎'}</button>
+            <button type="button" onclick="deleteChat('${c.id}')" title="Delete" class="text-[11px] hover:text-rose-400">✕</button>
+          </div>
+        </div>`;
+      let html = '';
+      if (pinned.length) html += `<div><div class="px-2 mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Pinned</div>${pinned.map(row).join('')}</div>`;
+      html += `<div><div class="px-2 mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Chat History</div>${recent.length ? recent.map(row).join('') : '<div class="px-2 py-3 text-xs text-zinc-500 text-center">No conversations yet.</div>'}</div>`;
+      document.getElementById('convListContainer').innerHTML = html;
+    }
+    function selectChat(id) { activeChatId = id; renderSidebar(); renderMessages(); }
+    function togglePinChat(id) { const c = chats.find((x) => x.id === id); if (c) { c.pinned = !c.pinned; saveJSON(KEYS.CHATS, chats); renderSidebar(); } }
+    function deleteChat(id) { chats = chats.filter((x) => x.id !== id); if (activeChatId === id) activeChatId = null; saveJSON(KEYS.CHATS, chats); renderSidebar(); renderMessages(); }
+
+    function inlineMd(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return s;
+    }
+    function renderMarkdown(raw, streaming = false) {
+      if (!raw) return streaming ? '<span class="stream-cursor"></span>' : '';
+      const segments = raw.split(/(```[\s\S]*?```)/g);
+      const out = segments.map((seg) => {
+        if (seg.startsWith('```') && seg.endsWith('```')) {
+          const inner = seg.slice(3, -3);
+          const nl = inner.indexOf('\n');
+          const lang = nl !== -1 ? inner.slice(0, nl).trim() : 'code';
+          const code = nl !== -1 ? inner.slice(nl + 1) : inner;
+          const cid = uid('code');
+          return `<div class="my-3 rounded-xl overflow-hidden border border-[#27272a] bg-[#0c0c0f]">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-[#16161a] border-b border-[#27272a] text-[11px] font-mono text-zinc-400">
+              <span class="uppercase">${escapeHtml(lang)}</span>
+              <button type="button" onclick="copyCodeBlock('${cid}', this)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200">Copy</button>
+            </div>
+            <pre class="p-3.5 overflow-x-auto text-[12.5px] font-mono text-zinc-100 leading-relaxed"><code id="${cid}">${escapeHtml(code)}</code></pre>
+          </div>`;
+        }
+        const lines = seg.split('\n');
+        let html = '', inTable = false, inList = false;
+        for (const line of lines) {
+          if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+            if (/^\s*\|[\s\-:|]+\|\s*$/.test(line)) continue;
+            const cells = line.trim().slice(1, -1).split('|').map((c) => c.trim());
+            if (!inTable) { html += '<table><thead><tr>' + cells.map((c) => `<th>${inlineMd(c)}</th>`).join('') + '</tr></thead><tbody>'; inTable = true; }
+            else { html += '<tr>' + cells.map((c) => `<td>${inlineMd(c)}</td>`).join('') + '</tr>'; }
+            continue;
+          } else if (inTable) { html += '</tbody></table>'; inTable = false; }
+          if (/^\s*[-*•]\s+/.test(line)) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            html += `<li>${inlineMd(line.replace(/^\s*[-*•]\s+/, ''))}</li>`;
+            continue;
+          } else if (inList) { html += '</ul>'; inList = false; }
+          const h = line.match(/^(#{1,3})\s+(.+)/);
+          if (h) { html += `<h${h[1].length}>${inlineMd(h[2])}</h${h[1].length}>`; continue; }
+          if (line.trim()) html += `<p>${inlineMd(line)}</p>`;
+        }
+        if (inTable) html += '</tbody></table>';
+        if (inList) html += '</ul>';
+        return html;
+      }).join('');
+      return `<div class="md-content text-[14.5px] leading-relaxed text-zinc-200">${out}${streaming ? '<span class="stream-cursor"></span>' : ''}</div>`;
+    }
+    function copyCodeBlock(id, btn) {
+      navigator.clipboard?.writeText(document.getElementById(id)?.textContent || '');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    }
+
+    function renderMessages() {
+      const area = document.getElementById('messagesArea');
+      const chat = chats.find((c) => c.id === activeChatId);
+      if (!chat || !chat.messages.length) {
+        area.innerHTML = `
+          <div class="min-h-full flex flex-col items-center justify-center max-w-3xl mx-auto text-center py-8 fade-in">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 mb-4 rounded-2xl overflow-hidden flex items-center justify-center" data-logo-slot="welcome"></div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">SUPER NST AGI</h1>
+            <p class="text-sm text-zinc-400 mb-6">Your Intelligence. Your Workspace. Your Universe.</p>
+            ${providerState.status !== 'connected' ? `<button type="button" onclick="openSettings('provider')" class="mb-7 px-4 py-2 rounded-full bg-blue-600/15 border border-blue-500/35 text-blue-300 text-xs font-medium">🔌 Connect Free LLM API to start chatting</button>` : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+              ${SUGGESTED_PROMPTS.map((p, i) => `
+                <button type="button" onclick="useSuggestedPrompt(${i})" class="p-4 rounded-2xl bg-[#111114] border border-[#27272a] hover:border-blue-500/50 transition-all">
+                  <div class="text-sm font-semibold text-white mb-1">${p.title}</div>
+                  <div class="text-xs text-zinc-400">${p.subtitle}</div>
+                </button>`).join('')}
+            </div>
+          </div>`;
+        renderAllLogos();
+        return;
+      }
+      area.innerHTML = `<div class="max-w-3xl mx-auto space-y-6">${chat.messages.map((m, idx) => {
+        const isUser = m.role === 'user';
+        const isLastStream = isStreaming && idx === chat.messages.length - 1 && !isUser;
+        return `
+          <div class="group flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}">
+            ${!isUser ? `<div class="w-8 h-8 rounded-xl overflow-hidden shrink-0 mt-1" data-logo-slot="m_${m.id}"></div>` : ''}
+            <div class="max-w-[85%] ${isUser ? 'flex flex-col items-end' : 'flex-1 min-w-0'}">
+              <div class="rounded-2xl px-4 py-3 ${isUser ? 'bg-[#18181b] border border-[#27272a] text-[14.5px] whitespace-pre-wrap text-zinc-100' : 'bg-transparent px-1 py-0.5'}">
+                ${isUser ? escapeHtml(m.content) : renderMarkdown(m.content, isLastStream)}
+              </div>
+              <div class="flex items-center gap-2.5 mt-1 px-1 text-[11px] text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span>${formatTime(m.timestamp)}</span>
+                <button type="button" onclick="copyMessage('${m.id}')" class="hover:text-zinc-200">Copy</button>
+                ${isUser ? `<button type="button" onclick="editMessage('${m.id}')" class="hover:text-zinc-200">Edit</button>` : `<button type="button" onclick="regenerateAt(${idx})" class="hover:text-zinc-200">Regenerate</button>`}
+                <button type="button" onclick="deleteMessage('${m.id}')" class="hover:text-rose-400">Delete</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+      renderAllLogos();
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function useSuggestedPrompt(i) { document.getElementById('chatInput').value = SUGGESTED_PROMPTS[i].prompt; sendMessage(); }
+    function copyMessage(id) {
+      const m = chats.find((x) => x.id === activeChatId)?.messages.find((y) => y.id === id);
+      if (m) { navigator.clipboard?.writeText(m.content); showToast('Copied!', 'success'); }
+    }
+    function editMessage(id) {
+      const c = chats.find((x) => x.id === activeChatId);
+      const m = c?.messages.find((y) => y.id === id);
+      if (!m) return;
+      document.getElementById('chatInput').value = m.content;
+      c.messages = c.messages.slice(0, c.messages.findIndex((y) => y.id === id));
+      saveJSON(KEYS.CHATS, chats);
+      renderMessages();
+    }
+    function deleteMessage(id) {
+      const c = chats.find((x) => x.id === activeChatId);
+      if (!c) return;
+      c.messages = c.messages.filter((m) => m.id !== id);
+      saveJSON(KEYS.CHATS, chats);
+      renderMessages();
+    }
+    function regenerateAt(idx) {
+      const c = chats.find((x) => x.id === activeChatId);
+      if (!c || isStreaming) return;
+      const prevUser = [...c.messages.slice(0, idx)].reverse().find((m) => m.role === 'user');
+      if (!prevUser) return;
+      c.messages = c.messages.slice(0, idx);
+      saveJSON(KEYS.CHATS, chats);
+      sendMessage(prevUser.content, true);
+    }
+
+    function showChatError(msg) { document.getElementById('chatErrorText').textContent = msg; document.getElementById('chatErrorBanner').classList.remove('hidden'); }
+    function hideChatError() { document.getElementById('chatErrorBanner').classList.add('hidden'); }
+    function setStreamingUI(active) {
+      isStreaming = active;
+      document.getElementById('stopBtn').classList.toggle('hidden', !active);
+      document.getElementById('sendBtn').classList.toggle('hidden', active);
+    }
+    function stopGeneration() { if (activeAbortController) activeAbortController.abort(); setStreamingUI(false); }
+
+    async function sendMessage(overrideText = null, isRegen = false) {
+      if (isStreaming) return;
+      hideChatError();
+      const inputEl = document.getElementById('chatInput');
+      const text = (overrideText !== null ? overrideText : inputEl.value).trim();
+      if (!text) return;
+
+      if (providerState.status !== 'connected') {
+        showChatError('Connect your Free LLM API provider in Settings → AI Provider first.');
+        openSettings('provider');
+        return;
+      }
+      const model = selectedModelId || models[0]?.id;
+      if (!model) return showChatError('Select a model first.');
+
+      let chat = chats.find((c) => c.id === activeChatId);
+      if (!chat) {
+        chat = { id: uid('chat'), title: text.slice(0, 40), pinned: false, messages: [], updatedAt: Date.now() };
+        chats.unshift(chat);
+        activeChatId = chat.id;
+      }
+      if (!isRegen) {
+        chat.messages.push({ id: uid('m'), role: 'user', content: text, timestamp: Date.now() });
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+      }
+      const assistantMsg = { id: uid('m'), role: 'assistant', content: '', timestamp: Date.now() };
+      chat.messages.push(assistantMsg);
+      chat.updatedAt = Date.now();
+      saveJSON(KEYS.CHATS, chats);
+      renderSidebar();
+      renderMessages();
+
+      setStreamingUI(true);
+      activeAbortController = new AbortController();
+      const mode = document.getElementById('aiModeSelect').value || 'standard';
+      const sysPrompt = settings.systemPrompt ? `${AI_MODES[mode]}\n${settings.systemPrompt}` : AI_MODES[mode];
+
+      try {
+        const baseUrl = providerState.baseUrl.replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (providerState.apiKey) headers.Authorization = `Bearer ${providerState.apiKey}`;
+        const res = await fetch(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers,
+          signal: activeAbortController.signal,
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: sysPrompt }, ...chat.messages.slice(0, -1).map((m) => ({ role: m.role, content: m.content }))],
+            temperature: Number(settings.temperature || 0.7),
+            max_tokens: Number(settings.maxTokens || 2048),
+            stream: Boolean(settings.streaming),
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText || 'Request failed.'}`);
+        const ct = res.headers.get('content-type') || '';
+        if (settings.streaming && ct.includes('text/event-stream') && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buffer = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              const t = line.trim();
+              if (!t.startsWith('data:')) continue;
+              const payload = t.slice(5).trim();
+              if (payload === '[DONE]') continue;
+              try {
+                const delta = JSON.parse(payload)?.choices?.[0]?.delta?.content || '';
+                if (delta) { assistantMsg.content += delta; renderMessages(); }
+              } catch {}
+            }
+          }
+        } else {
+          const json = await res.json();
+          assistantMsg.content = json?.choices?.[0]?.message?.content || 'No content returned.';
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showChatError(err.message || 'Network/CORS error communicating with Free LLM API.');
+          if (!assistantMsg.content) assistantMsg.content = `⚠️ Error: ${err.message}`;
+        }
+      } finally {
+        saveJSON(KEYS.CHATS, chats);
+        setStreamingUI(false);
+        activeAbortController = null;
+        renderMessages();
+      }
+    }
+
+    const chatInputEl = document.getElementById('chatInput');
+    chatInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && settings.enterToSend) { e.preventDefault(); sendMessage(); }
+    });
+    chatInputEl.addEventListener('input', () => {
+      chatInputEl.style.height = 'auto';
+      chatInputEl.style.height = `${Math.min(chatInputEl.scrollHeight, 180)}px`;
+    });
+
+    // ========================================================================
+    // FREE LLM API PROVIDER & SETTINGS
+    // ========================================================================
+    function updateProviderStatusUI() {
+      const dot = document.getElementById('sidebarStatusDot');
+      const txt = document.getElementById('sidebarStatusText');
+      const badge = document.getElementById('providerStatusBadge');
+      const errBox = document.getElementById('providerErrorBox');
+      if (providerState.status === 'connected') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400'; txt.textContent = 'Connected';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300'; badge.textContent = 'Connected';
+        errBox.classList.add('hidden');
+      } else if (providerState.status === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400'; txt.textContent = 'Error';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-300'; badge.textContent = 'Error';
+        errBox.textContent = providerState.lastError; errBox.classList.remove('hidden');
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500'; txt.textContent = 'Disconnected';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-400'; badge.textContent = 'Disconnected';
+        errBox.classList.add('hidden');
+      }
+    }
+    async function connectProvider() {
+      providerState.baseUrl = document.getElementById('providerBaseUrl').value.trim().replace(/\/+$/, '');
+      providerState.apiKey = document.getElementById('providerApiKey').value.trim();
+      await discoverModels();
+    }
+    function disconnectProvider() {
+      providerState = { baseUrl: document.getElementById('providerBaseUrl').value.trim(), apiKey: '', status: 'disconnected', lastError: '' };
+      models = []; selectedModelId = ''; saveJSON(KEYS.MODELS, models);
+      updateProviderStatusUI(); updateModelLabel(); showToast('Disconnected.', 'info');
+    }
+    async function discoverModels() {
+      const baseUrl = (providerState.baseUrl || '').replace(/\/+$/, '');
+      if (!baseUrl) return showToast('Enter a valid Base URL.', 'error');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (providerState.apiKey) headers.Authorization = `Bearer ${providerState.apiKey}`;
+        const res = await fetch(`${baseUrl}/models`, { headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText || 'Failed to discover models.'}`);
+        const json = await res.json();
+        const raw = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+        models = raw.map((m) => (typeof m === 'string' ? { id: m, name: m } : { id: m.id, name: m.name || m.id })).filter((m) => m.id);
+        saveJSON(KEYS.MODELS, models);
+        if (models.length && !models.some((m) => m.id === selectedModelId)) selectedModelId = models[0].id;
+        providerState.status = 'connected'; providerState.lastError = '';
+        updateProviderStatusUI(); updateModelLabel(); renderModelList();
+        showToast(`Connected! ${models.length} model(s) discovered.`, 'success');
+      } catch (err) {
+        providerState.status = 'error'; providerState.lastError = err.message || 'Network/CORS error.';
+        updateProviderStatusUI(); showToast(providerState.lastError, 'error');
+      }
+    }
+    function updateModelLabel() {
+      const m = models.find((x) => x.id === selectedModelId);
+      document.getElementById('activeModelLabel').textContent = m ? m.name : selectedModelId || 'Select Model';
+    }
+    function openModelModal() { document.getElementById('modelModal').classList.remove('hidden'); renderModelList(); }
+    function closeModelModal() { document.getElementById('modelModal').classList.add('hidden'); }
+    function renderModelList() {
+      const q = (document.getElementById('modelSearchInput').value || '').toLowerCase().trim();
+      const filtered = models.filter((m) => m.id.toLowerCase().includes(q) || (m.name || '').toLowerCase().includes(q));
+      const box = document.getElementById('modelListContainer');
+      if (!models.length) {
+        box.innerHTML = `<div class="py-10 text-center text-xs text-zinc-400">No models discovered yet. Connect Free LLM API in Settings → AI Provider.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map((m) => `
+        <button type="button" onclick="selectModel('${escapeHtml(m.id).replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left ${m.id === selectedModelId ? 'bg-blue-600/20 border border-blue-500/35' : 'hover:bg-zinc-800'}">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">${escapeHtml(m.name)}</div>
+            <div class="text-[11px] font-mono text-zinc-500 truncate">${escapeHtml(m.id)}</div>
+          </div>
+          ${m.id === selectedModelId ? '<span class="text-blue-400 text-xs font-bold">✓</span>' : ''}
+        </button>`).join('');
+    }
+    function selectModel(id) { selectedModelId = id; updateModelLabel(); closeModelModal(); }
+
+    function openSettings(tab = 'provider') {
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingEnterToSend').checked = Boolean(settings.enterToSend);
+      document.getElementById('settingStreaming').checked = Boolean(settings.streaming);
+      document.getElementById('settingTemp').value = settings.temperature;
+      document.getElementById('tempVal').textContent = settings.temperature;
+      document.getElementById('settingMaxTokens').value = settings.maxTokens;
+      document.getElementById('settingSystemPrompt').value = settings.systemPrompt || '';
+      switchSettingsTab(tab);
+      updateProviderStatusUI();
+      renderAllLogos();
+    }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function saveSettingsFromUI() {
+      settings.enterToSend = document.getElementById('settingEnterToSend').checked;
+      settings.streaming = document.getElementById('settingStreaming').checked;
+      settings.temperature = parseFloat(document.getElementById('settingTemp').value) || 0.7;
+      settings.maxTokens = parseInt(document.getElementById('settingMaxTokens').value, 10) || 2048;
+      settings.systemPrompt = document.getElementById('settingSystemPrompt').value;
+      saveJSON(KEYS.SETTINGS, settings);
+    }
+    function switchSettingsTab(tab) {
+      ['general', 'appearance', 'provider', 'models', 'personalization', 'privacy', 'about'].forEach((t) => {
+        document.getElementById(`stab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.stab-btn').forEach((b) => {
+        const active = b.getAttribute('data-stab') === tab;
+        b.className = `stab-btn px-3 py-2 rounded-xl text-xs font-medium text-left whitespace-nowrap ${active ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}`;
+      });
+      const titles = { general: 'General', appearance: 'Appearance', provider: 'AI Provider — Free LLM API', models: 'Models', personalization: 'Personalization', privacy: 'Privacy', about: 'About SUPER NST AGI' };
+      document.getElementById('settingsHeaderTitle').textContent = titles[tab] || 'Settings';
+    }
+    function exportChatsJSON() {
+      const blob = new Blob([JSON.stringify(chats, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `super-nst-agi-chats-${Date.now()}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Chats exported!', 'success');
+    }
+    function clearAllChats() {
+      chats = []; activeChatId = null; saveJSON(KEYS.CHATS, chats);
+      renderSidebar(); renderMessages(); showToast('All chats cleared.', 'info');
+    }
+
+    // Boot
+    (function init() {
+      populateCountries();
+      renderAllLogos();
+      renderTranslators();
+      applyTranslations();
+      renderSavedAccounts();
+      if (session && session.name) openMainApp();
+    })();
+  </script>
+</body>
+</html>
